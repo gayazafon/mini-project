@@ -113,3 +113,34 @@ This document records how AI tools were used throughout **Mini-Project #1**, how
 7. **ה-burst (משוב מ-Claude, והחלטה שלי).** המבנה הראשוני כלל ספייקים בודדים בין bursts (הגרלה של 50%). מחקתי אותו כי הוא לא בדק את מה שרציתי, ולכן הגרף לא הראה גושים עם הפסקות כפי שהגדרתי ("ירי צפוף ומהיר עם הפסקות"). שיניתי למבנה של burst, הפסקה קבועה, burst. בנוסף, ערבבתי שתי דרכים לכתיבת ההפסקה ויצאה הפסקה של 2.5 שניות במקום 0.5. תיקנתי לשורה אחת: `current_time += INTER_BURST_GAP`.
 8. **Claude - ה-seed.** שאלתי אם ה-seed הופך את הניתוח לאותו דבר בכל הרצה. המסקנה הייתה שה-seed נותן שחזור ולא נכונות, והמודל נשאר סטוכסטי. ניסיתי בדיקת שחזור, ומחקתי אותה כי היא לא בדקה בדיוק מה שרציתי.
 9. **`np.random.seed()` ריק.** Claude העיר שלא קבעתי מספר בסוגריים (כך הוא לא מקבע כלום). תיקנתי ל-`np.random.seed(42)`.
+
+# yaara
+# AI Usage Documentation (`AI_USAGE.md`)
+
+## 1. AI Tools Used
+* **Claude** (via chat)
+* **Gemini** (Google)
+
+## 2. Tasks Delegated to AI
+* **Claude:**
+  * Exploring ways to inspect and analyze `Storage type` vs. counting laptops with at least one SSD (e.g., string matching with `.str.contains()`, boolean indicators, and drive counts via `Num_drives`).
+  * Checking categorical columns (`Company`, `TypeName`, `CPU_Company`, `GPU_Company`, `OpSys`, and `Product`), checking leading/trailing or double spaces, and detecting case variants in `Product`.
+  * Drafting explanations and documentation notes for `OpSys` (`macOS` vs. `Mac OS X`), `Product` normalization, and potential outliers (`Price (Euro)`, `RAM`, `Weight`).
+* **Gemini:**
+  * Auditing `Q2_laptop_analysis.ipynb` against the instructions and grading criteria in `MiniProject1_2026.pdf` (including checking coverage of sections A–E, missing interpretation in C.3, unexecuted cells, and repository structure).
+  * Clarifying a question regarding backup columns in section B.1.2 (`OpSys`).
+  * Providing step-by-step explanations and code using `pandas` and `numpy` to fix case-variant duplicates in `Product`, plus drafting a unified `AI_USAGE.md` summary covering both chats.
+
+## 3. Examples of Important AI-Generated Code and Suggestions
+* **Detecting case variants in `Product`:** Grouping normalized names (`df["Product"].str.lower().str.strip()`) and inspecting groups with more than one spelling variant (`42` groups found).
+* **Normalizing `Product` variants while preserving originals:** Saving `Product_original`, selecting the most frequent spelling per group (`value_counts().index[0]`), mapping it back to `Product`, and running validation checks (`isnull().sum()`, `nunique()`, changed-row counts, and remaining case-variant counts).
+* **Notebook completeness & reproducibility review:** Checking that sections C.3, D, and E are complete, figures are saved to `figures/`, and the notebook runs cleanly end-to-end (`Restart & Run All`) with only needed libraries (`pandas`, `numpy`, `matplotlib`).
+
+## 4. How AI Outputs Were Verified
+* **Direct code and output inspection:** Ran checks on actual dataset columns (`value_counts()`, `nunique()`, `crosstab()`, missing-value counts, and changed-row comparisons) rather than relying on rough estimates or assumptions.
+* **Cross-checking against assignment requirements:** Compared notebook sections and explanations directly against `MiniProject1_2026.pdf` to ensure analytical decisions, limitations, and validation steps are clearly documented.
+
+## 5. Assumptions, Mistakes, or Suggestions Challenged, Modified, or Verified
+* **`macOS` vs. `Mac OS X` price comparison and model mix:** An initial impression suggested little difference between `macOS` and `Mac OS X` based on overlapping price ranges. Checking actual group counts (`13` vs. `8`), means (~`1750` vs. ~`1263` EUR), medians (~`1519` vs. ~`1164` EUR), and model breakdowns (`MacBook Pro` vs. `MacBook Air` / `MacBook 12"`) showed a real price gap alongside a model-mix difference in small samples—leading to keeping both categories separate and documenting the model-mix limitation explicitly.
+* **Scope of `Product` cleaning:** Rather than aggressively merging unrelated models or treating every difference as a spelling error, normalization focused on case variants while documenting that many entries in `Product` represent distinct models or truncated specification strings.
+* **Backup column clarification in `OpSys` (Section B.1.2):** Challenged an earlier review comment that suggested a separate `OpSys_original` backup column had been mentioned without code; re-examining section B.1.2 confirmed that the note referred to keeping the original category values inside `OpSys` rather than creating a separate backup column.
