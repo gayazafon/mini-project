@@ -1,4 +1,5 @@
 numpy>=2.0
 pandas>=2.0
-matplotlib>=3.8
+matplotlib>=3.9
 ipykernel>=6.0
+jupyter>=1.0
